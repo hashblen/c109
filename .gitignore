@@ -1,0 +1,30 @@
+# Credentials — never commit cookie files or secrets
+cookie*.txt
+cookies.txt
+.env
+.env.*
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+*.egg-info/
+
+# Temporary / partial downloads (atomic writes use .tmp / .part)
+*.tmp
+*.part
+
+# Catalog data (all downloaded/generated): circles, images, map layouts,
+# corporate booths, raw responses, manifests — rebuild with scripts/ (see README)
+/data/
+
+# OS / editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+*~

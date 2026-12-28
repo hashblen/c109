@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="ja" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>コミックマーケット109 オフラインカタログ</title>
+<meta name="description" content="Comiket 109 (C109) のサークル一覧をオフラインで閲覧できるカタログビューア">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23c9402a'/%3E%3Ctext x='32' y='43' text-anchor='middle' font-family='Arial,sans-serif' font-weight='700' font-size='28' fill='%23fff'%3EC109%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true">C109</span>
+    <div class="brand-text">
+      <h1>コミックマーケット109 <span>オフラインカタログ</span></h1>
+      <p id="brandStats" class="brand-stats">読み込み中…</p>
+    </div>
+  </div>
+  <div class="search-wrap">
+    <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 3a7.5 7.5 0 1 0 4.55 13.46l4.24 4.25 1.42-1.42-4.25-4.24A7.5 7.5 0 0 0 10.5 3Zm0 2a5.5 5.5 0 1 1 0 11 5.5 5.5 0 0 1 0-11Z"/></svg>
+    <input id="searchInput" type="search" placeholder="サークル名・作者・配置・ジャンル・説明文で検索（スペース区切りで AND 検索）" autocomplete="off" spellcheck="false" aria-label="検索">
+    <button id="searchClear" class="search-clear" type="button" aria-label="検索をクリア" hidden>✕</button>
+  </div>
+  <div class="top-actions">
+    <div class="view-switch" role="group" aria-label="表示切替">
+      <button id="viewMapBtn" class="vs-btn" type="button" aria-pressed="false" title="会場マップで見る"><span class="vs-ico" aria-hidden="true">◈</span> 地図</button>
+      <button id="viewListBtn" class="vs-btn" type="button" aria-pressed="true" title="サークルリストで見る"><span class="vs-ico" aria-hidden="true">☰</span> リスト</button>
+      <button id="viewBoothBtn" class="vs-btn" type="button" aria-pressed="false" title="4F の企業ブースリストで見る"><span class="vs-ico" aria-hidden="true">◆</span> 企業ブース</button>
+    </div>
+    <button id="favFilterBtn" class="btn top-btn" type="button" aria-pressed="false" title="お気に入りだけを表示">
+      <span class="star" aria-hidden="true">★</span> お気に入り <span id="favCount" class="pill">0</span>
+    </button>
+    <button id="themeBtn" class="btn top-btn icon-btn" type="button" aria-label="テーマ切替" title="ライト / ダーク切替">◐</button>
+  </div>
+</header>
+
+<section class="filters" id="filtersSection" aria-label="絞り込み">
+  <div class="filter-row">
+    <div class="filter-group">
+      <span class="filter-label">開催日</span>
+      <div class="chips" id="dayChips"></div>
+    </div>
+    <div class="filter-group">
+      <span class="filter-label">ホール</span>
+      <div class="chips" id="hallChips"></div>
+    </div>
+    <div class="filter-group">
+      <label class="filter-label" for="blockSelect">ブロック</label>
+      <select id="blockSelect"></select>
+    </div>
+    <div class="filter-group grow">
+      <label class="filter-label" for="genreSelect">ジャンル</label>
+      <select id="genreSelect"></select>
+    </div>
+    <div class="filter-group">
+      <label class="filter-label" for="sortSelect">並び順</label>
+      <select id="sortSelect">
+        <option value="space">配置順（会場順）</option>
+        <option value="name">サークル名順</option>
+        <option value="author">作者名順</option>
+        <option value="genre">ジャンル順</option>
+      </select>
+    </div>
+  </div>
+  <div class="filter-row second">
+    <div class="flags" id="flagBoxes">
+      <label class="check"><input type="checkbox" data-flag="new"> 新刊あり</label>
+      <label class="check"><input type="checkbox" data-flag="cashless"> キャッシュレス対応</label>
+      <label class="check"><input type="checkbox" data-flag="books"> オンライン書籍</label>
+      <label class="check"><input type="checkbox" data-flag="two"> 2SP</label>
+      <label class="check"><input type="checkbox" data-flag="desc"> 説明文あり</label>
+      <label class="check"><input type="checkbox" data-flag="bookimg"> 書籍画像あり</label>
+    </div>
+    <button id="resetBtn" class="btn ghost small" type="button" hidden>条件をリセット</button>
+  </div>
+</section>
+
+<section id="mapView" class="map-view" hidden aria-label="会場マップ">
+  <div class="map-toolbar">
+    <div class="map-toolbar-group">
+      <span class="map-tb-label">開催日</span>
+      <div class="chips map-chips" id="mapDayTabs" role="group" aria-label="開催日"></div>
+    </div>
+    <div class="map-toolbar-group">
+      <span class="map-tb-label">ホール</span>
+      <div class="chips map-chips" id="mapHallTabs" role="group" aria-label="ホール"></div>
+    </div>
+    <div class="map-toolbar-group" id="mapFloorGroup" hidden>
+      <span class="map-tb-label">フロア</span>
+      <div class="chips map-chips" id="mapFloorTabs" role="group" aria-label="フロア"></div>
+    </div>
+    <div class="map-toolbar-spacer"></div>
+    <div class="map-toolbar-actions">
+      <button id="mapToListFilteredBtn" class="btn ghost small" type="button" title="この開催日・ホールでリストを絞り込んで表示">この日・ホールをリストで表示</button>
+      <button id="mapBackListBtn" class="btn small" type="button" title="リスト表示に戻る">リストで見る</button>
+    </div>
+  </div>
+  <div class="map-subbar">
+    <div class="map-subbar-left">
+      <label class="map-select-label" for="mapBlockSelect" id="mapBlockLabel">ブロックへ移動</label>
+      <select id="mapBlockSelect"></select>
+      <span id="mapVenueNote" class="map-venue-note" hidden></span>
+      <span id="mapGenreFocusBar" class="map-focus-bar" hidden></span>
+    </div>
+    <div class="map-subbar-right">
+      <label class="check map-emph" id="mapEmphasisWrap" hidden><input type="checkbox" id="mapEmphasisToggle" checked> <span id="mapEmphasisText">リストの絞り込みを強調</span></label>
+      <label class="check" id="mapColorWrap" title="サークルをジャンル別の色で塗り分けます"><input type="checkbox" id="mapColorToggle" checked> ジャンル色分け</label>
+    </div>
+  </div>
+  <div class="map-stage" id="mapStage">
+    <canvas id="mapCanvas" tabindex="0" role="application" aria-label="会場マップ（ドラッグで移動、ホイールで拡大縮小、クリックでサークル情報）"></canvas>
+    <div class="map-hint" id="mapHint"></div>
+    <div class="map-zoom" role="group" aria-label="ズーム">
+      <button id="mapZoomInBtn" class="map-zoom-btn" type="button" title="拡大（＋）" aria-label="拡大">＋</button>
+      <button id="mapZoomOutBtn" class="map-zoom-btn" type="button" title="縮小（−）" aria-label="縮小">−</button>
+      <button id="mapFitBtn" class="map-zoom-btn map-zoom-fit" type="button" title="ホール全体を表示（0）">全体</button>
+    </div>
+    <div class="map-minimap" id="mapMinimap" title="クリック／ドラッグで移動">
+      <canvas id="mapMinimapCanvas" aria-hidden="true"></canvas>
+    </div>
+    <details class="map-legend" id="mapLegend">
+      <summary>凡例・ジャンル</summary>
+      <div class="map-legend-body" id="mapLegendBody"></div>
+    </details>
+    <div class="map-tooltip" id="mapTooltip" hidden></div>
+    <div class="map-popup" id="mapPopup" hidden></div>
+  </div>
+</section>
+
+<section id="boothView" class="booth-view" hidden aria-label="企業ブース一覧">
+  <div class="booth-hero">
+    <div class="booth-hero-text">
+      <h2>4F 企業ブース <span class="booth-hero-count" id="boothHeroCount"></span></h2>
+      <p id="boothHeroNote">南4F（南3・4ホール）・西4F（西3・4ホール）に出展する企業ブースの一覧です。全3日開催（10:30〜17:00、3日目は16:00まで）。</p>
+    </div>
+    <button id="boothMapBtn" class="btn map-btn" type="button" title="4F 企業ブースのマップを開く"><svg class="ico" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5Z"/></svg> 4F マップで見る</button>
+  </div>
+  <div class="booth-toolbar">
+    <div class="filter-group">
+      <span class="filter-label">エリア</span>
+      <div class="chips" id="boothSectionChips"></div>
+    </div>
+    <div class="filter-group">
+      <label class="filter-label" for="boothSort">並び順</label>
+      <select id="boothSort">
+        <option value="number">ブース番号順</option>
+        <option value="name">企業名順</option>
+      </select>
+    </div>
+  </div>
+  <div class="resultbar">
+    <div id="boothResultCount" class="result-count" aria-live="polite"></div>
+    <div id="boothResultSummary" class="result-summary"></div>
+  </div>
+  <div id="boothGrid" class="booth-grid" aria-label="企業ブース一覧"></div>
+  <div id="boothEmpty" class="empty" hidden>
+    <p class="empty-title">条件に一致する企業ブースがありません</p>
+    <p>検索語やエリアの絞り込みを変更してみてください。</p>
+  </div>
+</section>
+
+<main id="listView">
+  <div class="resultbar">
+    <div id="resultCount" class="result-count" aria-live="polite"></div>
+    <div id="resultSummary" class="result-summary"></div>
+  </div>
+  <div id="grid" class="grid" aria-label="サークル一覧"></div>
+  <div id="empty" class="empty" hidden>
+    <p class="empty-title">条件に一致するサークルがありません</p>
+    <p>検索語や絞り込み条件を変更してみてください。</p>
+  </div>
+  <div class="loadmore" id="loadmore">
+    <button id="loadMoreBtn" class="btn primary" type="button" hidden>さらに表示</button>
+    <div id="sentinel" class="sentinel" aria-hidden="true"></div>
+  </div>
+</main>
+
+<footer class="footer" id="siteFooter">
+  <div class="footer-inner">
+    <p id="footerNote">コミックマーケット109（2026-12-29 〜 2026-12-31）のサークル情報をオフライン閲覧用に保存した非公式ビューアです。</p>
+    <p class="footer-small">データ出典: classic-webcatalog.circle.ms「サークルカット一覧」「企業ブース」（イベント ID 240 / 全 30,193 サークル・企業ブース 127 社）。お気に入りはこのブラウザの localStorage に保存されます。</p>
+  </div>
+</footer>
+
+<!-- 詳細モーダル -->
+<div id="modal" class="modal" hidden>
+  <div class="modal-backdrop" data-close="1"></div>
+  <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="mTitle" tabindex="-1">
+    <button class="modal-close" type="button" data-close="1" aria-label="閉じる（Esc）">✕</button>
+    <div class="modal-nav">
+      <button id="mPrev" class="btn ghost small" type="button">‹ 前のサークル</button>
+      <span id="mPos" class="m-pos"></span>
+      <button id="mNext" class="btn ghost small" type="button">次のサークル ›</button>
+    </div>
+    <div class="modal-body">
+      <div class="gallery">
+        <div class="stage" id="mStage"></div>
+        <div class="stage-caption" id="mCaption"></div>
+        <div class="thumbs" id="mThumbs"></div>
+      </div>
+      <div class="info">
+        <h2 id="mTitle"></h2>
+        <p class="m-author" id="mAuthor"></p>
+        <div class="m-badges" id="mBadges"></div>
+        <div class="m-actions">
+          <button id="mFav" class="btn fav-btn" type="button" aria-pressed="false">☆ お気に入りに追加</button>
+          <button id="mMap" class="btn map-btn" type="button" title="会場マップでこのサークルの位置を表示"><svg class="ico" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5Z"/></svg> 地図で見る</button>
+          <a id="mClassic" class="btn ghost" target="_blank" rel="noopener noreferrer">旧版 WebCatalog で開く ↗</a>
+        </div>
+        <div class="m-desc" id="mDesc"></div>
+        <div class="m-links" id="mLinks"></div>
+        <dl class="m-meta" id="mMeta"></dl>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 企業ブース詳細モーダル -->
+<div id="boothModal" class="modal" hidden>
+  <div class="modal-backdrop" data-bclose="1"></div>
+  <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="bmTitle" tabindex="-1">
+    <button class="modal-close" type="button" data-bclose="1" aria-label="閉じる（Esc）">✕</button>
+    <div class="modal-nav">
+      <button id="bmPrev" class="btn ghost small" type="button">‹ 前のブース</button>
+      <span id="bmPos" class="m-pos"></span>
+      <button id="bmNext" class="btn ghost small" type="button">次のブース ›</button>
+    </div>
+    <div class="modal-body booth-modal-body">
+      <div class="gallery booth-gallery">
+        <div class="stage booth-stage" id="bmStage"></div>
+        <div class="stage-caption" id="bmCaption">ブースカット</div>
+      </div>
+      <div class="info">
+        <h2 id="bmTitle"></h2>
+        <div class="m-badges" id="bmBadges"></div>
+        <div class="m-actions">
+          <button id="bmMap" class="btn map-btn" type="button" title="4F 企業ブースマップでこのブースの位置を表示"><svg class="ico" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5Z"/></svg> 4F マップで見る</button>
+          <a id="bmClassic" class="btn ghost" target="_blank" rel="noopener noreferrer">旧版 WebCatalog で開く ↗</a>
+        </div>
+        <div class="m-desc" id="bmDesc"></div>
+        <div class="m-links" id="bmLinks"></div>
+        <dl class="m-meta" id="bmMeta"></dl>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="data/images-manifest.js"></script>
+<script src="data/circles.js"></script>
+<script src="data/map/layout.js"></script>
+<script src="data/booths.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
