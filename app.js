@@ -1080,46 +1080,78 @@
   var MAP_HALL_ORDER = ["e123", "e7", "w12", "s12"];
   var MAP_HALL_AREA_FIRST = { "東": "e123", "西": "w12", "南": "s12" };
   var MAP_VENUE_HALL = "all"; // pseudo hall id: whole-venue overview map
-  // Venue overview layout (schematic floor plans modelled after the official
-  // Tokyo Big Sight guide on webcatalog.circle.ms). Coordinates are in "venue
-  // units" (20 px at zoom 1); hall footprints have roughly the aspect ratio of
-  // their real slot layout so nothing is stretched when panning / zooming.
-  var VENUE_BOUNDS = [2.0, 1.0, 41.6, 22.2];
+  // Venue overview layout aligned with the official C109 "Information Map"
+  // (1F floor plan): East block on the left (E123, with active E7 and unused
+  // E8 to its lower left and E4-E6 closed for construction below), West 12 on
+  // the right, and South 12 rotated vertically above West 2 (南2 on top, 南1
+  // below; rot: 90 turns the landscape s12 slot layout 90° counter-clockwise).
+  // E7 keeps its rectangular card and rotates only its inner slot preview
+  // 180°. A muted 2F inset, entry labels and waiting-line labels mirror the
+  // official guide. Coordinates are in "venue units" (20 px at zoom 1).
+  var VENUE_BOUNDS = [0.6, 1.0, 49.0, 27.6];
   var VENUE_FLOORS = {
     "1f": {
       label: "1F",
       bounds: VENUE_BOUNDS,
+      context: [
+        { type: "panel", rect: [39.8, 1.6, 7.4, 19.6], t: "2F", note: "C109 では未使用" },
+        { type: "inset", rect: [42.5, 3.5, 3.9, 4.2], label: "南2" },
+        { type: "inset", rect: [42.5, 7.9, 3.9, 4.0], label: "南1" },
+        { type: "inset", rect: [40.9, 12.4, 5.5, 7.6], label: "西2" },
+        { type: "link", pts: [[23.2, 17.6], [28.0, 18.9]], width: 0.9 },
+        { type: "area", rect: [27.8, 17.4, 5.9, 2.3], t: "西・南エントランス" },
+        { type: "pill", t: "東エントランス", x: 0.9, y: 25.5 },
+        { type: "text", t: "東待機列", x: 0.9, y: 14.7, size: 0.44 },
+        { type: "text", t: "（早朝）", x: 0.9, y: 15.55, size: 0.38 },
+        { type: "text", t: "東待機列", x: 0.9, y: 18.6, size: 0.44 },
+        { type: "text", t: "（AM）", x: 0.9, y: 19.45, size: 0.38 }
+      ],
       blocks: [
-        { id: "e123", rect: [10.2, 9.6, 15.4, 5.1], area: "東",
+        { id: "e123", rect: [11.1, 13.5, 12.1, 5.3], area: "東",
           sub: [{ t: "東3", fx: 1 / 6 }, { t: "東2", fx: 3 / 6 }, { t: "東1", fx: 5 / 6 }] },
-        { id: "e7", rect: [3.0, 14.8, 4.8, 5.6], area: "東" },
-        { label: "東8", rect: [4.2, 9.6, 5.4, 4.6], inactive: true },
-        { label: "東6", rect: [10.2, 17.2, 4.9, 3.7], inactive: true },
-        { label: "東5", rect: [15.4, 17.2, 4.9, 3.7], inactive: true },
-        { label: "東4", rect: [20.6, 17.2, 4.9, 3.7], inactive: true },
-        { id: "w12", rect: [28.2, 10.8, 9.4, 6.9], area: "西",
+        // E7 keeps a plain rectangle outline; only its inner slot preview is
+        // rotated 180° (see mapVenueRotRect) to match the official map's E7
+        // orientation. E8 stays a plain dashed rectangle.
+        { id: "e7", rect: [4.1, 20.2, 3.5, 5.0], area: "東", rot: 180 },
+        { label: "東8", rect: [6.3, 15.3, 3.2, 4.1], inactive: true },
+        { label: "東6", rect: [8.8, 20.3, 4.45, 4.8], inactive: true, note: "工事中" },
+        { label: "東5", rect: [13.35, 20.3, 4.45, 4.8], inactive: true, note: "工事中" },
+        { label: "東4", rect: [17.9, 20.3, 4.45, 4.8], inactive: true, note: "工事中" },
+        { id: "w12", rect: [29.2, 9.7, 9.4, 7.0], area: "西",
           sub: [{ t: "西1", fx: 0.27 }, { t: "西2", fx: 0.73 }] },
-        { id: "s12", rect: [31.6, 2.4, 7.2, 3.7], area: "南",
-          sub: [{ t: "南1", fx: 0.25 }, { t: "南2", fx: 0.75 }] }
+        { id: "s12", rect: [34.7, 2.7, 3.7, 6.0], area: "南", rot: 90,
+          sub: [{ t: "南2", fx: 0.5, fy: 0.2 }, { t: "南1", fx: 0.5, fy: 0.8 }] }
       ],
       floorLabels: [
-        { t: "東1F", x: 3.0, y: 8.35 },
-        { t: "西1F", x: 28.2, y: 9.55 },
-        { t: "南1F", x: 31.6, y: 1.15 }
+        { t: "東1F", x: 4.0, y: 11.9 },
+        { t: "西1F", x: 29.2, y: 8.45 },
+        { t: "南1F", x: 34.7, y: 1.5 }
+      ]
+    },
+    "2f": {
+      label: "2F",
+      bounds: VENUE_BOUNDS,
+      blocks: [
+        { label: "南2", rect: [37.4, 4.0, 6.4, 4.2], inactive: true, note: "未使用" },
+        { label: "南1", rect: [37.4, 8.6, 6.4, 4.2], inactive: true, note: "未使用" },
+        { label: "西2", rect: [36.4, 13.4, 7.4, 6.2], inactive: true, note: "未使用" }
+      ],
+      floorLabels: [
+        { t: "2F", x: 36.4, y: 3.0 }
       ]
     },
     "4f": {
       label: "4F",
       bounds: VENUE_BOUNDS,
       blocks: [
-        { id: "c1", booth: true, area: "企業", label: "南4", name: "南3・4", sec: "south", count: boothSection("south").count || 60, rect: [35.8, 2.4, 4.6, 1.85] },
-        { id: "c1", booth: true, area: "企業", label: "南3", name: "南3・4", sec: "south", count: boothSection("south").count || 60, rect: [35.8, 4.4, 4.6, 2.0] },
-        { id: "c1", booth: true, area: "企業", label: "西4", name: "西3・4", sec: "west", count: boothSection("west").count || 67, rect: [28.2, 10.8, 9.4, 3.3] },
-        { id: "c1", booth: true, area: "企業", label: "西3", name: "西3・4", sec: "west", count: boothSection("west").count || 67, rect: [28.2, 14.6, 4.4, 3.4] }
+        { id: "c1", booth: true, area: "企業", label: "南4", name: "南3・4", sec: "south", count: boothSection("south").count || 60, rect: [34.7, 2.7, 3.7, 2.8] },
+        { id: "c1", booth: true, area: "企業", label: "南3", name: "南3・4", sec: "south", count: boothSection("south").count || 60, rect: [34.7, 5.7, 3.7, 3.0] },
+        { id: "c1", booth: true, area: "企業", label: "西4", name: "西3・4", sec: "west", count: boothSection("west").count || 67, rect: [29.2, 9.7, 9.4, 3.35] },
+        { id: "c1", booth: true, area: "企業", label: "西3", name: "西3・4", sec: "west", count: boothSection("west").count || 67, rect: [29.2, 13.5, 4.5, 3.2] }
       ],
       floorLabels: [
-        { t: "西4F", x: 28.2, y: 9.55 },
-        { t: "南4F", x: 35.8, y: 1.15 }
+        { t: "西4F", x: 29.2, y: 8.45 },
+        { t: "南4F", x: 34.7, y: 1.5 }
       ]
     }
   };
@@ -1911,7 +1943,7 @@
       var ma = !ca ? false : mapIsMatched(ca, listEmph, fgen);
       var mb = !cb ? false : mapIsMatched(cb, listEmph, fgen);
       var anyMatch = ma || mb;
-      var dimBox = emph && (ca || cb) && !anyMatch;
+      var dimBox = emph && !anyMatch;
       // base box fill
       ctx.fillStyle = pal.boxFill;
       ctx.globalAlpha = dimBox ? 0.3 : 1;
@@ -1986,7 +2018,7 @@
         var idx = occ[pos];
         var ix = x + gap, iy = y + gap, iw = cellW - 2 * gap, ih = cellH - 2 * gap;
         if (idx < 0) {
-          ctx.globalAlpha = 1;
+          ctx.globalAlpha = emph ? dimA : 1;
           ctx.fillStyle = pal.dtEmpty;
           ctx.fillRect(ix, iy, iw, ih);
           ctx.strokeStyle = pal.dtEmptyStroke;
@@ -1999,6 +2031,7 @@
             ctx.textBaseline = "middle";
             ctx.fillText(String(g.num) + (half ? "b" : "a"), x + cellW / 2, y + cellH / 2);
           }
+          ctx.globalAlpha = 1;
           continue;
         }
         var c = CIRCLES[idx];
@@ -2362,12 +2395,16 @@
   function mapBlockInactive(b) {
     return !!b.inactive || (!!b.booth && !(mapHalls && mapHalls[BOOTH_HALL_ID]));
   }
+  function mapVenuePointInBlock(b, vx, vy) {
+    var r = b.rect;
+    return vx >= r[0] && vx <= r[0] + r[2] && vy >= r[1] && vy <= r[1] + r[3];
+  }
   function mapVenueHitTable(vx, vy) {
     var blocks = mapFloor().blocks;
     for (var i = 0; i < blocks.length; i++) {
-      var b = blocks[i], r = b.rect;
-      if (vx >= r[0] && vx <= r[0] + r[2] && vy >= r[1] && vy <= r[1] + r[3]) {
-        if (mapBlockInactive(b)) return { inactive: true, label: b.label, key: "x:" + b.label };
+      var b = blocks[i];
+      if (mapVenuePointInBlock(b, vx, vy)) {
+        if (mapBlockInactive(b)) return { inactive: true, label: b.label, note: b.note || "", key: "x:" + b.label };
         if (b.booth) return { inactive: false, booth: true, hid: b.id, label: b.label, name: b.name, count: b.count, key: "b:" + b.label };
         return { inactive: false, hid: b.id, label: null, key: "h:" + b.id };
       }
@@ -2380,7 +2417,10 @@
   }
   function mapVenueTooltipHTML(hit) {
     if (hit.inactive) {
-      return '<div class="tt-empty"><b>' + esc(hit.label) + '</b><div>C109 では使用されていません</div></div>';
+      var msg = hit.note === "工事中"
+        ? "工事中のため C109 では使用されていません"
+        : "C109 では使用されていません";
+      return '<div class="tt-empty"><b>' + esc(hit.label) + '</b><div>' + msg + '</div></div>';
     }
     if (hit.booth) {
       return '<div class="tt-body">' +
@@ -2421,8 +2461,37 @@
     ctx.fillText(block.label, x + w / 2, y + h / 2 + fs * 0.04);
     if (h >= fs * 3.4) {
       ctx.font = mapFont(Math.max(8.5, fs * 0.52), 600);
-      ctx.fillText("未使用", x + w / 2, y + h / 2 + fs * 1.15);
+      ctx.fillText(block.note || "未使用", x + w / 2, y + h / 2 + fs * 1.15);
     }
+  }
+
+  // Rotate a rect [x, y, w, h] in normalised hall-local table units for blocks
+  // that draw their slot layout rotated. rot: 90 turns the landscape s12
+  // layout 90° counter-clockwise (南2 top, 南1 bottom on the official C109
+  // map); rot: 180 turns the 東7 inner preview upside-down (180°) so its
+  // narrower top-right / wider bottom silhouette matches the official map
+  // while the card outline stays a plain rectangle.
+  function mapVenueRotRect(block, localW, localH, x, y, w, h) {
+    var rot = (((block.rot || 0) % 360) + 360) % 360;
+    if (rot === 90) return [y, localW - x - w, h, w];
+    if (rot === 180) return [localW - x - w, localH - y - h, w, h];
+    if (rot === 270) return [localH - y - h, x, h, w];
+    return [x, y, w, h];
+  }
+  // The two half-box rects (a/b) of an overview slot in raw hall-local table
+  // units (each half is 1 x 0.5 or 0.5 x 1 table units).
+  function mapVenueHalfRects(g) {
+    var gx = g.obx / 2, gy = g.oby / 2;
+    if (g.ovA[1] !== g.ovB[1]) {
+      return [
+        [gx, gy + ((g.ovA[1] / 10) - g.oby) * 0.5, 1, 0.5],
+        [gx, gy + ((g.ovB[1] / 10) - g.oby) * 0.5, 1, 0.5]
+      ];
+    }
+    return [
+      [gx + ((g.ovA[0] / 10) - g.obx) * 0.5, gy, 0.5, 1],
+      [gx + ((g.ovB[0] / 10) - g.obx) * 0.5, gy, 0.5, 1]
+    ];
   }
 
   function mapDrawVenueHall(ctx, W, H, pal, block, p) {
@@ -2433,6 +2502,7 @@
     if (x + w < -30 || x > W + 30 || y + h < -30 || y > H + 30) return;
     var st = mapAreaStyle(block.area);
     var rad = mapClamp(0.3 * p, 3, 16);
+    var narrow = w < h * 0.8; // portrait card such as the rotated 南12
     // card background
     mapRoundRect(ctx, x, y, w, h, rad);
     ctx.fillStyle = st.bg;
@@ -2441,36 +2511,65 @@
     ctx.lineWidth = mapClamp(0.09 * p, 1.4, 2.8);
     ctx.stroke();
     // header: hall name + number of circles on the selected day
-    var hh = Math.min(h * 0.34, Math.max(14, 0.95 * p));
-    var fs = mapClamp(hh * 0.64, 8.5, 21);
+    var cnt = (mapCounts[mapState.day] && mapCounts[mapState.day][hall.id]) || 0;
+    var cntTxt = fmt(cnt) + " サークル";
+    var title = hall.name;
+    var hh = narrow ? Math.min(h * 0.28, Math.max(25, 1.45 * p))
+      : Math.min(h * 0.34, Math.max(14, 0.95 * p));
+    var fs = mapClamp(hh * (narrow ? 0.5 : 0.64), 8.5, 21);
+    if (narrow) fs = Math.max(7, Math.min(fs, (w - 4) / 4.1));
     ctx.textAlign = "left";
     ctx.textBaseline = "middle";
     ctx.font = mapFont(fs, 800);
     ctx.fillStyle = st.line;
-    var title = hall.name;
-    ctx.fillText(title, x + fs * 0.55, y + hh * 0.55);
-    var titleW = ctx.measureText(title).width;
-    var cnt = (mapCounts[mapState.day] && mapCounts[mapState.day][hall.id]) || 0;
-    var cntTxt = fmt(cnt) + " サークル";
-    var cfs = Math.max(9.5, fs * 0.62);
-    ctx.font = mapFont(cfs, 700);
-    var cw = ctx.measureText(cntTxt).width;
-    if (w > titleW + cw + fs * 2.2) {
+    if (narrow) {
+      var hpad = fs * 0.5;
+      ctx.fillText(title, x + hpad, y + fs * 0.78);
+      var nfs = Math.max(8, fs * 0.64), maxCntW = w - hpad * 2;
+      var cLine = cntTxt;
+      ctx.font = mapFont(nfs, 700);
+      var cW = ctx.measureText(cLine).width;
+      if (cW > maxCntW) {
+        nfs = Math.max(7, nfs * maxCntW / cW);
+        ctx.font = mapFont(nfs, 700);
+      }
+      if (ctx.measureText(cLine).width > maxCntW) {
+        cLine = fmt(cnt) + "サークル";
+        cW = ctx.measureText(cLine).width;
+        if (cW > maxCntW) {
+          nfs = Math.max(6.5, nfs * maxCntW / cW);
+          ctx.font = mapFont(nfs, 700);
+          if (ctx.measureText(cLine).width > maxCntW) cLine = fmt(cnt);
+        }
+      }
       ctx.fillStyle = pal.dtText;
-      ctx.textAlign = "right";
-      ctx.fillText(cntTxt, x + w - fs * 0.55, y + hh * 0.55);
+      ctx.fillText(cLine, x + hpad, y + hh - nfs * 0.8);
+    } else {
+      ctx.fillText(title, x + fs * 0.55, y + hh * 0.55);
+      var titleW = ctx.measureText(title).width;
+      var cfs = Math.max(9.5, fs * 0.62);
+      ctx.font = mapFont(cfs, 700);
+      var cw = ctx.measureText(cntTxt).width;
+      if (w > titleW + cw + fs * 2.2) {
+        ctx.fillStyle = pal.dtText;
+        ctx.textAlign = "right";
+        ctx.fillText(cntTxt, x + w - fs * 0.55, y + hh * 0.55);
+      }
     }
     // slots area
     var sx = x + 0.28 * p, sy = y + hh + 0.05 * p;
     var sw = w - 0.56 * p, sh = h - hh - 0.33 * p;
     if (sw < 4 || sh < 4) return;
     var ob = hall.ovBounds;
-    var bw = Math.max(0.01, ob[2] - ob[0]), bh = Math.max(0.01, ob[3] - ob[1]);
+    var lbw = Math.max(0.01, ob[2] - ob[0]), lbh = Math.max(0.01, ob[3] - ob[1]);
+    var rot = (((block.rot || 0) % 360) + 360) % 360;
+    var rot90 = (rot === 90 || rot === 270);
+    var bw = rot90 ? lbh : lbw, bh = rot90 ? lbw : lbh;
     var k = Math.min(sw / bw, sh / bh); // screen px per hall table unit
-    var ox = sx + (sw - bw * k) / 2 - ob[0] * k;
-    var oy = sy + (sh - bh * k) / 2 - ob[1] * k;
-    var tx0 = (Math.max(x, 0) - ox) / k, tx1 = (Math.min(W, x + w) - ox) / k;
-    var ty0 = (Math.max(y, 0) - oy) / k, ty1 = (Math.min(H, y + h) - oy) / k;
+    var ox = sx + (sw - bw * k) / 2;
+    var oy = sy + (sh - bh * k) / 2;
+    var tx0 = (Math.max(x, sx) - ox) / k, tx1 = (Math.min(W, x + w) - ox) / k;
+    var ty0 = (Math.max(y + hh, sy) - oy) / k, ty1 = (Math.min(H, y + h) - oy) / k;
     var dayIdx = MAP_HALL_ORDER.indexOf(hall.id);
     var occ = mapOcc[mapState.day][dayIdx];
     var emph = mapEmphasisOn(), fgen = mapState.focusGenre || "";
@@ -2484,43 +2583,45 @@
     ctx.clip();
     for (var i = 0; i < slots.length; i++) {
       var g = slots[i];
-      var gx = g.obx / 2, gy = g.oby / 2;
-      if (gx + 1 < tx0 || gx > tx1 || gy + 1 < ty0 || gy > ty1) continue;
-      var bx = ox + gx * k, by = oy + gy * k;
+      var lx = g.obx / 2 - ob[0], ly = g.oby / 2 - ob[1];
+      var boxR = mapVenueRotRect(block, lbw, lbh, lx, ly, 1, 1);
+      if (boxR[0] + boxR[2] < tx0 || boxR[0] > tx1 || boxR[1] + boxR[3] < ty0 || boxR[1] > ty1) continue;
+      var bx = ox + boxR[0] * k, by = oy + boxR[1] * k;
+      var bwpx = boxR[2] * k, bhpx = boxR[3] * k;
       var pa = i * 2, pb = pa + 1;
       var ia = occ[pa], ib = occ[pb];
       var ca = ia >= 0 ? CIRCLES[ia] : null, cb = ib >= 0 ? CIRCLES[ib] : null;
       var ma = !ca ? false : mapIsMatched(ca, listEmph, fgen);
       var mb = !cb ? false : mapIsMatched(cb, listEmph, fgen);
       var anyMatch = ma || mb;
-      var dimBox = emph && (ca || cb) && !anyMatch;
+      var dimBox = emph && !anyMatch;
       ctx.globalAlpha = dimBox ? 0.28 : 1;
       ctx.fillStyle = pal.boxFill;
-      ctx.fillRect(bx, by, box, box);
+      ctx.fillRect(bx, by, bwpx, bhpx);
       if (showColor) {
-        var ovVert = g.ovA[1] !== g.ovB[1];
+        var hr = mapVenueHalfRects(g);
         if (ca) {
+          var ra = mapVenueRotRect(block, lbw, lbh, hr[0][0] - ob[0], hr[0][1] - ob[1], hr[0][2], hr[0][3]);
           ctx.fillStyle = genreOvFill(ca.genre);
           ctx.globalAlpha = (!ma && emph) ? 0.15 : 1;
-          if (ovVert) ctx.fillRect(bx, by + ((g.ovA[1] / 10) - g.oby) * box / 2, box, box / 2);
-          else ctx.fillRect(bx + ((g.ovA[0] / 10) - g.obx) * box / 2, by, box / 2, box);
+          ctx.fillRect(ox + ra[0] * k, oy + ra[1] * k, ra[2] * k, ra[3] * k);
         }
         if (cb) {
+          var rb = mapVenueRotRect(block, lbw, lbh, hr[1][0] - ob[0], hr[1][1] - ob[1], hr[1][2], hr[1][3]);
           ctx.fillStyle = genreOvFill(cb.genre);
           ctx.globalAlpha = (!mb && emph) ? 0.15 : 1;
-          if (ovVert) ctx.fillRect(bx, by + ((g.ovB[1] / 10) - g.oby) * box / 2, box, box / 2);
-          else ctx.fillRect(bx + ((g.ovB[0] / 10) - g.obx) * box / 2, by, box / 2, box);
+          ctx.fillRect(ox + rb[0] * k, oy + rb[1] * k, rb[2] * k, rb[3] * k);
         }
       }
       if (showStroke) {
         ctx.globalAlpha = dimBox ? 0.2 : 0.55;
         ctx.strokeStyle = pal.boxStroke;
         ctx.lineWidth = 0.6;
-        ctx.strokeRect(bx + 0.3, by + 0.3, box - 0.6, box - 0.6);
+        ctx.strokeRect(bx + 0.3, by + 0.3, bwpx - 0.6, bhpx - 0.6);
       }
     }
     ctx.globalAlpha = 1;
-    // sub-hall labels (東3/東2/東1, 西1/西2, 南1/南2)
+    // sub-hall labels (東3/東2/東1, 西1/西2, and 南2 above 南1 on rotated 南12)
     if (block.sub && sh >= 26) {
       var sfs = mapClamp(0.5 * p, 9.5, 15);
       ctx.font = mapFont(sfs, 800);
@@ -2529,13 +2630,14 @@
       var subY = sy + sh - sfs * 0.72;
       for (var sIdx = 0; sIdx < block.sub.length; sIdx++) {
         var sb = block.sub[sIdx];
-        var sxp = sx + sb.fx * sw;
+        var sxp = sx + (sb.fx != null ? sb.fx : 0.5) * sw;
+        var syp = sb.fy != null ? sy + sb.fy * sh : subY;
         ctx.lineJoin = "round";
         ctx.strokeStyle = pal.labelHalo;
         ctx.lineWidth = Math.max(2.5, sfs * 0.28);
-        ctx.strokeText(sb.t, sxp, subY);
+        ctx.strokeText(sb.t, sxp, syp);
         ctx.fillStyle = st.line;
-        ctx.fillText(sb.t, sxp, subY);
+        ctx.fillText(sb.t, sxp, syp);
       }
     }
     ctx.restore();
@@ -2566,10 +2668,15 @@
     var base1 = y + pad + fs * 0.5;
     ctx.fillText(title, x + pad, base1);
     var titleW = ctx.measureText(title).width;
+    var compact = innerW < 84;
     var tag = "企業ブース";
     var tfs = Math.max(8.5, fs * 0.48);
     ctx.font = mapFont(tfs, 700);
     var tagW = ctx.measureText(tag).width;
+    if (titleW + tagW + pad * 2 + 6 > w) {
+      tag = "企業";
+      tagW = ctx.measureText(tag).width;
+    }
     if (titleW + tagW + pad * 2 + 6 <= w) {
       ctx.fillStyle = pal.dtText;
       ctx.textAlign = "right";
@@ -2580,13 +2687,131 @@
       ctx.textAlign = "left";
       ctx.font = mapFont(f2, 700);
       ctx.fillStyle = pal.boxText;
-      ctx.fillText(mapFitText(ctx, block.name + " ・ " + fmt(block.count) + "社", innerW), x + pad, base2);
+      var line2 = compact
+        ? (block.name + " " + fmt(block.count) + "社")
+        : (block.name + " ・ " + fmt(block.count) + "社");
+      ctx.fillText(mapFitText(ctx, line2, innerW), x + pad, base2);
       var f3 = Math.max(8.5, f2 * 0.9);
       var base3 = base2 + f3 * 1.45;
       if (base3 + f3 * 0.45 <= y + h - 2) {
         ctx.font = mapFont(f3, 700);
         ctx.fillStyle = st.line;
-        ctx.fillText(mapFitText(ctx, "4F マップを開く →", innerW), x + pad, base3);
+        ctx.fillText(mapFitText(ctx, compact ? "4Fマップへ →" : "4F マップを開く →", innerW), x + pad, base3);
+      }
+    }
+  }
+
+  // Muted, non-interactive context items copied from the official information
+  // map: the 2F inset (unused halls: 南2/南1/西2), entry labels and waiting
+  // line labels. Drawn behind the interactive hall cards.
+  function mapDrawVenueContext(ctx, W, H, pal, floor, p) {
+    var items = floor.context;
+    if (!items) return;
+    var i, it;
+    for (i = 0; i < items.length; i++) {
+      it = items[i];
+      if (it.type === "panel") {
+        var r = mapVenueRectScreen(it.rect, p);
+        if (r[0] + r[2] < -20 || r[0] > W + 20 || r[1] + r[3] < -20 || r[1] > H + 20) continue;
+        var rad = mapClamp(0.3 * p, 3, 16);
+        ctx.save();
+        mapRoundRect(ctx, r[0], r[1], r[2], r[3], rad);
+        ctx.fillStyle = pal.dtEmpty;
+        ctx.globalAlpha = 0.55;
+        ctx.fill();
+        ctx.globalAlpha = 1;
+        ctx.setLineDash([Math.max(4, 0.26 * p), Math.max(3, 0.18 * p)]);
+        ctx.strokeStyle = pal.dtEmptyStroke;
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        ctx.restore();
+        var fs = mapClamp(0.5 * p, 10, 15);
+        ctx.font = mapFont(fs, 800);
+        ctx.fillStyle = pal.dtText;
+        ctx.textAlign = "left";
+        ctx.textBaseline = "middle";
+        ctx.fillText(it.t || "", r[0] + fs * 0.55, r[1] + fs * 0.85);
+        if (it.note) {
+          ctx.font = mapFont(Math.max(8.5, fs * 0.62), 600);
+          ctx.textAlign = "right";
+          ctx.fillText(it.note, r[0] + r[2] - fs * 0.5, r[1] + fs * 0.85);
+        }
+      } else if (it.type === "inset") {
+        var r2 = mapVenueRectScreen(it.rect, p);
+        var rad2 = mapClamp(0.24 * p, 3, 12);
+        ctx.save();
+        mapRoundRect(ctx, r2[0], r2[1], r2[2], r2[3], rad2);
+        ctx.fillStyle = pal.dtEmpty;
+        ctx.fill();
+        ctx.setLineDash([Math.max(3, 0.18 * p), Math.max(3, 0.14 * p)]);
+        ctx.strokeStyle = pal.dtEmptyStroke;
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+        ctx.restore();
+        var ifs = mapClamp(Math.min(r2[2], r2[3]) * 0.24, 9, 15);
+        ctx.font = mapFont(ifs, 700);
+        ctx.fillStyle = pal.dtText;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(it.label || "", r2[0] + r2[2] / 2, r2[1] + r2[3] / 2);
+      } else if (it.type === "link") {
+        var pts = it.pts;
+        ctx.save();
+        ctx.strokeStyle = pal.dtEmptyStroke;
+        ctx.lineWidth = Math.max(2, (it.width || 0.8) * p);
+        ctx.lineCap = "round";
+        ctx.globalAlpha = 0.75;
+        ctx.beginPath();
+        for (var j = 0; j < pts.length; j++) {
+          var q = mapTableToScreen(pts[j][0], pts[j][1]);
+          if (j === 0) ctx.moveTo(q[0], q[1]); else ctx.lineTo(q[0], q[1]);
+        }
+        ctx.stroke();
+        ctx.restore();
+      } else if (it.type === "area") {
+        var r3 = mapVenueRectScreen(it.rect, p);
+        var rad3 = mapClamp(0.24 * p, 3, 12);
+        ctx.save();
+        mapRoundRect(ctx, r3[0], r3[1], r3[2], r3[3], rad3);
+        ctx.fillStyle = pal.dtEmpty;
+        ctx.globalAlpha = 0.7;
+        ctx.fill();
+        ctx.globalAlpha = 1;
+        ctx.strokeStyle = pal.dtEmptyStroke;
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+        ctx.restore();
+        var afs = mapClamp(Math.min(0.48 * p, r3[3] * 0.3), 9, 13);
+        ctx.font = mapFont(afs, 700);
+        ctx.fillStyle = pal.dtText;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(mapFitText(ctx, it.t, r3[2] - afs), r3[0] + r3[2] / 2, r3[1] + r3[3] / 2);
+      } else if (it.type === "text") {
+        var q2 = mapTableToScreen(it.x, it.y);
+        var tfs = mapClamp((it.size || 0.42) * p, 8.5, 13);
+        ctx.font = mapFont(tfs, 700);
+        ctx.fillStyle = pal.dtText;
+        ctx.textAlign = it.align || "left";
+        ctx.textBaseline = "top";
+        ctx.fillText(it.t, q2[0], q2[1]);
+      } else if (it.type === "pill") {
+        var q3 = mapTableToScreen(it.x, it.y);
+        var pfs = mapClamp((it.size || 0.42) * p, 8.5, 12);
+        ctx.font = mapFont(pfs, 700);
+        var tw = ctx.measureText(it.t).width;
+        var padX = pfs * 0.55, padY = pfs * 0.32;
+        var pw = tw + padX * 2, ph = pfs + padY * 2;
+        mapRoundRect(ctx, q3[0], q3[1], pw, ph, 4);
+        ctx.fillStyle = pal.dtEmpty;
+        ctx.fill();
+        ctx.strokeStyle = pal.dtEmptyStroke;
+        ctx.lineWidth = 1;
+        ctx.stroke();
+        ctx.fillStyle = pal.dtText;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(it.t, q3[0] + pw / 2, q3[1] + ph / 2 + pfs * 0.04);
       }
     }
   }
@@ -2602,6 +2827,7 @@
     ctx.strokeStyle = pal.hallLine;
     ctx.lineWidth = 1.5;
     ctx.strokeRect(g0[0] + 0.75, g0[1] + 0.75, g1[0] - g0[0] - 1.5, g1[1] - g0[1] - 1.5);
+    mapDrawVenueContext(ctx, W, H, pal, floor, p);
     var blocks = floor.blocks, i;
     for (i = 0; i < blocks.length; i++) if (mapBlockInactive(blocks[i])) mapDrawVenueInactive(ctx, W, H, pal, blocks[i], p);
     for (i = 0; i < blocks.length; i++) if (!mapBlockInactive(blocks[i]) && blocks[i].booth) mapDrawVenueBooth(ctx, W, H, pal, blocks[i], p);
@@ -2626,9 +2852,23 @@
       ctx.textBaseline = "middle";
       ctx.fillText(fl.t, q[0] + pw / 2, q[1] + ph / 2 + fs * 0.04);
     }
+    // 2F note (unused at C109)
+    if (floor.label === "2F") {
+      var n2 = mapTableToScreen(1.8, 9.2);
+      var g1f = mapClamp(0.78 * p, 11, 20), g2f = mapClamp(0.52 * p, 9.5, 13.5);
+      ctx.textAlign = "left";
+      ctx.textBaseline = "top";
+      ctx.fillStyle = pal.boxText;
+      ctx.font = mapFont(g1f, 800);
+      ctx.fillText("2F は C109 では未使用です", n2[0], n2[1]);
+      ctx.fillStyle = pal.dtText;
+      ctx.font = mapFont(g2f, 600);
+      ctx.fillText("南2・南1・西2 にサークルや企業ブースの配置はありません。", n2[0], n2[1] + g1f * 1.55);
+      ctx.fillText("サークルは 1F、企業ブースは 4F にあります。", n2[0], n2[1] + g1f * 1.55 + g2f * 1.6);
+    }
     // 4F note (corporate booths only; circle halls are all on 1F)
     if (floor.label === "4F") {
-      var n = mapTableToScreen(2.4, 10.2);
+      var n = mapTableToScreen(1.8, 9.2);
       var f1 = mapClamp(0.78 * p, 11, 20), f2 = mapClamp(0.52 * p, 9.5, 13.5);
       ctx.textAlign = "left";
       ctx.textBaseline = "top";
@@ -3206,7 +3446,7 @@
     mapFloorGroup.hidden = !mapIsVenue();
     if (!mapIsVenue()) return;
     mapFloorTabs.innerHTML = "";
-    var order = ["1f", "4f"];
+    var order = ["1f", "2f", "4f"];
     for (var i = 0; i < order.length; i++) {
       (function (fid) {
         var f = VENUE_FLOORS[fid];
@@ -3217,6 +3457,7 @@
         b.setAttribute("aria-pressed", String(mapState.floor === fid));
         b.textContent = f.label;
         b.title = fid === "1f" ? "1F：C109 のサークルホール（東123・東7・西12・南12）"
+          : fid === "2f" ? "2F：C109 では未使用（南2・南1・西2）"
           : (mapHalls && mapHalls[BOOTH_HALL_ID] ? "4F：企業ブース（南4・南3・西4・西3）" : "4F：C109 では未使用");
         b.addEventListener("click", function () { mapSetFloor(fid, true); });
         mapFloorTabs.appendChild(b);
@@ -3235,6 +3476,8 @@
         var has4f = !!(mapHalls && mapHalls[BOOTH_HALL_ID]);
         mapVenueNote.textContent = mapState.floor === "4f"
           ? (has4f ? "4F の企業ブース（南4・南3・西4・西3）をクリックすると 4F マップが開きます" : "4F に C109 のサークル配置はありません")
+          : mapState.floor === "2f"
+          ? "2F は C109 では未使用です（南2・南1・西2）"
           : "ホールをクリックすると、そのホールのマップに移動します";
       }
       return;
@@ -3274,6 +3517,8 @@
       txt = DAY_LABEL[mapState.day] + " ・ 会場全体（" + fl.label + "） ・ " +
         (mapState.floor === "4f"
           ? (has4f ? "4F 企業ブース：ブロックをクリックして 4F マップへ" : "C109 ではサークル配置なし")
+          : mapState.floor === "2f"
+          ? "2F は C109 では未使用です"
           : "ホールをクリックして移動");
     } else if (mapIsBoothHall()) {
       txt = DAY_LABEL[mapState.day] + " ・ 企業ブース（4F） ・ " + (mapState.mode === "overview" ? "全体マップ" : "詳細マップ");
@@ -3301,7 +3546,7 @@
   // ---------- view switching / hashing ----------
   function mapHash(day, hall, selId, modalId, bmodalId) {
     var h = "#map/day=" + day + "/hall=" + hall;
-    if (hall === MAP_VENUE_HALL && mapState && mapState.floor === "4f") h += "/floor=4f";
+    if (hall === MAP_VENUE_HALL && mapState && mapState.floor && mapState.floor !== "1f") h += "/floor=" + mapState.floor;
     if (selId != null) h += "/s=" + selId;
     if (modalId != null) h += "/c=" + modalId;
     if (bmodalId != null) h += "/b=" + bmodalId;
@@ -3334,7 +3579,7 @@
       else if (k === "c") modId = /^\d+$/.test(v) ? Number(v) : null;
       else if (k === "b") bmodId = /^\d+$/.test(v) ? Number(v) : null;
     }
-    if (floor !== "1f" && floor !== "4f") floor = "";
+    if (floor !== "1f" && floor !== "2f" && floor !== "4f") floor = "";
     return { day: day, hall: hall, selId: selId, modalId: modId, bmodId: bmodId, floor: floor };
   }
 

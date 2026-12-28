@@ -215,17 +215,24 @@ The classic map *image tiles* (Azure Blob SAS URLs embedded in the `/Map` HTML;
 they expire) are **not** downloaded or referenced. The offline viewer draws the
 map itself from `data/map/layout.{json,js}` and the local circle-cut images.
 
-**Whole-venue overview (1F / 4F)**: the classic `/Map` page only knows the four
+**Whole-venue overview (1F / 2F / 4F)**: the classic `/Map` page only knows the four
 circle halls above plus the separate corporate booth map (`c1`) — it has no
 floor concept — and the new site's 1F/4F venue diagram is a static illustration.
 C109's circle halls are all on 1F; the 4F halls 西3・西4・南3・南4 hold the
 corporate booths (`c1`, section 2.5). The viewer's "全体" (whole venue) tab
 draws a small schematic floor plan defined by hand in `app.js`
-(`VENUE_BOUNDS` / `VENUE_FLOORS`), modelled on the official venue guide on
-`https://webcatalog.circle.ms/` (East block on the left, West on the right,
-South above West). On 4F the four corporate-booth blocks (南4・南3・西4・西3)
-are schematic clickable blocks that open the `c1` booth map. No extra data
-download is needed for the overview itself.
+(`VENUE_BOUNDS` / `VENUE_FLOORS`), aligned with the official C109 Information
+Map (1F floor plan): 東123 on the left, 東8 (unused) and 東7 as plain
+rounded-rectangle cards to its lower left (the 東7 slot preview is rotated
+180° inside its card to match the official map's orientation), 東6・東5・東4
+below marked 工事中 (closed for construction), 西12 on the right, and vertically
+rotated 南12 above the right side of West with 南2 on top and 南1 below (the
+landscape `s12` slot layout is rotated 90° counter-clockwise). The
+muted 2F inset (南2/南1/西2), entry labels and East waiting-line labels are
+decorative non-interactive references. The 2F tab shows those unused halls as
+non-clickable reference blocks. On 4F the four corporate-booth blocks
+(南4・南3・西4・西3) are schematic clickable blocks that open the `c1` booth
+map. No extra data download is needed for the overview itself.
 
 ### 2.5 Corporate booths and the c1 booth map
 
@@ -1030,9 +1037,12 @@ The code is C109-specific in a few constants and display strings. To reuse it:
    and adjust the day/time display strings in `app.js` (`fillBoothModal`,
    `mapUpdateBlockSelect`, `index.html` hero note) if the event schedule is not
    "all 3 days, 10:30–17:00 (day 3 until 16:00)". The viewer's 4F venue blocks
-   (`VENUE_FLOORS["4f"]` in `app.js`) and the "企業" hall tab are generated from
+   (`VENUE_FLOORS["4f"]`) and the "企業" hall tab are generated from
    `data/booths.js` (`meta.hall.sections`) and hidden automatically if
-   `window.COMIKET_BOOTHS` is absent.
+   `window.COMIKET_BOOTHS` is absent. Review the hand-defined 1F geometry in
+   `VENUE_FLOORS["1f"]` as well (rectangular 東7・東8 cards with the 東7 inner
+   preview rotated 180°, rotated 南12, `工事中` labels and the decorative 2F
+   inset/entry/waiting-line context items).
 7. **Viewer strings**: `index.html` (title, brand mark `C109`, header/footer
    text, favicon), `app.js` (storage keys `comiket109.*`, footer text, the 開催日
    note in `fillBoothModal`), `serve.py` / `start-viewer.bat` titles, and
